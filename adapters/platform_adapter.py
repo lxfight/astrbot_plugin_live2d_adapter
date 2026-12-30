@@ -501,6 +501,11 @@ class Live2DPlatformAdapter(Platform):
             support_streaming_message=True,
         )
 
+    def _resolve_self_id(self) -> str:
+        """返回稳定的机器人标识，按已配置的平台实例 ID 派生，避免重建适配器后变化。"""
+        platform_id = str(self.config.get("id") or "live2d_default").strip()
+        return platform_id or "live2d_default"
+
     def _get_client_session(self, client_id: str) -> dict:
         ws_server = self.ws_server
         if not ws_server:
@@ -578,7 +583,7 @@ class Live2DPlatformAdapter(Platform):
             abm.type = message_type
             abm.message_str = message_str
             abm.message = message_components
-            abm.self_id = self.client_self_id
+            abm.self_id = self._resolve_self_id()
             sender_id, sender_name, session_id = self._resolve_session_info(
                 client_id, metadata, str(group_id) if group_id else None
             )
@@ -616,7 +621,7 @@ class Live2DPlatformAdapter(Platform):
         abm.type = MessageType.OTHER_MESSAGE
         abm.message_str = message_str
         abm.message = [Plain(message_str)] if Plain else []
-        abm.self_id = self.client_self_id
+        abm.self_id = self._resolve_self_id()
         sender_id, sender_name, session_id = self._resolve_session_info(client_id, {})
         abm.sender = MessageMember(user_id=sender_id, nickname=sender_name)
         abm.session_id = session_id
@@ -635,7 +640,7 @@ class Live2DPlatformAdapter(Platform):
         abm.type = MessageType.OTHER_MESSAGE
         abm.message_str = message_str
         abm.message = [Plain(message_str)] if Plain else []
-        abm.self_id = self.client_self_id
+        abm.self_id = self._resolve_self_id()
         sender_id, sender_name, session_id = self._resolve_session_info(client_id, {})
         abm.sender = MessageMember(user_id=sender_id, nickname=sender_name)
         abm.session_id = session_id
